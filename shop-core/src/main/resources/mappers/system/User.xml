@@ -362,6 +362,7 @@
             , TU.LOGIN_PASS AS loginPass
             , TU.USER_NM AS userNm
             , TU.AUTH_CD AS authCd
+            , FN_GET_CODE('10020',TU.AUTH_CD) AS authNm
             , TU.PARTNER_ID AS partnerId
             , TU.PHONE_NO AS phoneNo
             , TU.BELONG_NM AS belongNm
