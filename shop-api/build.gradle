@@ -5,8 +5,6 @@ plugins {
 
 repositories {
     mavenCentral()
-    maven { url 'https://repo.spring.io/release' }
-    maven { url 'https://repo.spring.io/milestone' }
 }
 
 tasks.named('bootJar') {
@@ -19,9 +17,8 @@ tasks.named('jar') {
 
 dependencies {
     implementation project(':shop-core')
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-aop'
-    implementation 'org.springframework.boot:spring-boot-starter-undertow'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'   // Boot 4: starter-web → starter-webmvc (Tomcat 포함)
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'  // Boot 4: starter-aop → starter-aspectj
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
@@ -53,6 +50,7 @@ dependencies {
 
     // Apache Commons
     implementation 'org.apache.commons:commons-collections4:4.4'
+    implementation 'org.apache.commons:commons-lang3'   // StringUtils 직접 사용 (기존엔 다른 라이브러리를 통해 간접 포함)
     implementation 'commons-codec:commons-codec:1.23.0'
 
     // Guava

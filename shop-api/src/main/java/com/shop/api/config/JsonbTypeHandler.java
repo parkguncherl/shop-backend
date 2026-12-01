@@ -1,8 +1,9 @@
 package com.shop.api.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.MappedTypes;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @MappedTypes(List.class)
 public class JsonbTypeHandler extends BaseTypeHandler<List<Integer>> {
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     @Override
     public void setNonNullParameter(PreparedStatement ps, int i, List<Integer> parameter, JdbcType jdbcType) throws SQLException {
@@ -40,7 +41,7 @@ public class JsonbTypeHandler extends BaseTypeHandler<List<Integer>> {
     private String toJson(List<Integer> list) throws SQLException {
         try {
             return MAPPER.writeValueAsString(list);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SQLException("Error converting list to JSON", e);
         }
     }
@@ -49,7 +50,7 @@ public class JsonbTypeHandler extends BaseTypeHandler<List<Integer>> {
         try {
             if (json == null) return null;
             return MAPPER.readValue(json, new TypeReference<List<Integer>>(){});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SQLException("Error converting JSON to list", e);
         }
     }

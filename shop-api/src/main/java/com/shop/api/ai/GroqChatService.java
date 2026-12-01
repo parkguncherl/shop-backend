@@ -1,6 +1,6 @@
 package com.shop.api.ai;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.shop.core.ai.vo.AiChatRequest;
 import com.shop.core.biz.partner.dao.PartnerDao;
 import com.shop.core.biz.partner.vo.response.PartnerResponse;
@@ -72,7 +72,7 @@ public class GroqChatService {
                 "content", Objects.toString(m.getContent(), ""))));
         }
 
-        JsonNode response = groqClient.post()
+        ChatCompletion response = groqClient.post()
             .uri(CHAT_COMPLETIONS_PATH)
             .contentType(MediaType.APPLICATION_JSON)
             .body(Map.of(
@@ -80,12 +80,24 @@ public class GroqChatService {
                 "temperature", TEMPERATURE,
                 "messages", messages))
             .retrieve()
-            .body(JsonNode.class);
+            .body(ChatCompletion.class);
 
-        JsonNode content = response == null ? null
-            : response.path("choices").path(0).path("message").path("content");
-        return (content == null || content.isMissingNode() || content.isNull()) ? null : content.asText();
+        if (response == null || response.choices() == null || response.choices().isEmpty()
+                || response.choices().get(0).message() == null) {
+            return null;
+        }
+        return response.choices().get(0).message().content();
     }
+
+    /** OpenAI 호환 chat/completions 응답 중 필요한 필드만 매핑 (Jackson 버전과 무관) */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ChatCompletion(List<Choice> choices) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Choice(ChoiceMessage message) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ChoiceMessage(String content) {}
 
     private ProductResponse.ProductDetail fetchProduct(Integer productId, Integer partnerId) {
         ProductRequest.ProductDetailParam param = new ProductRequest.ProductDetailParam();
