@@ -9,8 +9,6 @@ import com.shop.core.entity.adapter.LocalDateTimeSerializer;
 import com.shop.core.entity.adapter.LocalTimeSerializer;
 import com.shop.core.enums.ApiResultCode;
 import com.shop.core.exception.CustomRuntimeException;
-import com.slack.api.Slack;
-import com.slack.api.webhook.Payload;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,17 +16,20 @@ import org.springframework.boot.autoconfigure.web.servlet.error.AbstractErrorCon
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.servlet.error.ErrorAttributes;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -55,6 +56,16 @@ public class ErrorController extends AbstractErrorController {
 
     @Autowired
     private GlobalProperties globalProperties;
+
+    /** Slack Incoming Webhook 전송용 클라이언트 (slack-api-client/okhttp 대신 Spring RestClient 사용) */
+    private final RestClient slackWebhookClient = createSlackWebhookClient();
+
+    private static RestClient createSlackWebhookClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(10));
+        return RestClient.builder().requestFactory(factory).build();
+    }
 
     /**
      * 일반 에러페이지 처리
@@ -161,12 +172,16 @@ public class ErrorController extends AbstractErrorController {
 
                 String finalMessage = messageBuilder.toString();
 
-                Slack slack = Slack.getInstance();
-                Payload payload = Payload.builder().text(finalMessage).build();
-                slack.send(globalProperties.getSlackWebHooksUrl(), payload);
+                slackWebhookClient.post()
+                        .uri(globalProperties.getSlackWebHooksUrl())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(Map.of("text", finalMessage))
+                        .retrieve()
+                        .toBodilessEntity();
             }
-        } catch (IOException e) {
-            log.error(e.getMessage(), e);
+        } catch (Exception e) {
+            // 알림 전송 실패가 원래 에러 응답을 막지 않도록 로그만 남김
+            log.error("Slack 에러 알림 전송 실패: {}", e.getMessage(), e);
         }
     }
 

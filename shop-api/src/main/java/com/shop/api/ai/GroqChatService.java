@@ -1,49 +1,90 @@
 package com.shop.api.ai;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.shop.core.ai.vo.AiChatRequest;
 import com.shop.core.biz.partner.dao.PartnerDao;
 import com.shop.core.biz.partner.vo.response.PartnerResponse;
 import com.shop.core.frontWeb.dao.ProductDao;
 import com.shop.core.frontWeb.vo.request.ProductRequest;
 import com.shop.core.frontWeb.vo.response.ProductResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Objects;
 
+/**
+ * Groq(OpenAI 호환 API) 상품 안내 챗봇.
+ * Spring AI 의존성(CVE-2026-59337 등, 1.x OSS 패치 없음)을 제거하고 RestClient로 직접 호출한다.
+ * 설정 키는 기존 spring.ai.openai.* 를 그대로 사용한다.
+ */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class GroqChatService {
 
-    private final ChatClient.Builder chatClientBuilder;
+    private static final String CHAT_COMPLETIONS_PATH = "/v1/chat/completions";
+    /** 기존 Spring AI(OpenAI) 기본값과 동일하게 유지 */
+    private static final double TEMPERATURE = 0.7;
+
     private final ProductDao productDao;
     private final PartnerDao partnerDao;
+    private final RestClient groqClient;
+    private final String model;
+
+    public GroqChatService(ProductDao productDao,
+                           PartnerDao partnerDao,
+                           @Value("${spring.ai.openai.base-url}") String baseUrl,
+                           @Value("${spring.ai.openai.api-key}") String apiKey,
+                           @Value("${spring.ai.openai.chat.options.model}") String model) {
+        this.productDao = productDao;
+        this.partnerDao = partnerDao;
+        this.model = model;
+
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(60));
+
+        this.groqClient = RestClient.builder()
+            .requestFactory(factory)
+            .baseUrl(baseUrl)
+            .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+            .build();
+    }
 
     public String chat(AiChatRequest.ProductChat req, Integer partnerId) {
         ProductResponse.ProductDetail product = fetchProduct(req.getProductId(), partnerId);
         PartnerResponse.Select partner = partnerId != null ? partnerDao.selectPartnerDet(partnerId) : null;
         String systemPrompt = buildSystemPrompt(product, partner);
 
-        List<Message> history = req.getMessages() == null ? List.of() :
-            req.getMessages().stream()
-                .map(m -> "user".equals(m.getRole())
-                    ? (Message) new UserMessage(m.getContent())
-                    : new AssistantMessage(m.getContent()))
-                .collect(Collectors.toList());
+        List<Map<String, String>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content", systemPrompt));
+        if (req.getMessages() != null) {
+            req.getMessages().forEach(m -> messages.add(Map.of(
+                "role", "user".equals(m.getRole()) ? "user" : "assistant",
+                "content", Objects.toString(m.getContent(), ""))));
+        }
 
-        return chatClientBuilder.build()
-            .prompt()
-            .system(systemPrompt)
-            .messages(history)
-            .call()
-            .content();
+        JsonNode response = groqClient.post()
+            .uri(CHAT_COMPLETIONS_PATH)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(Map.of(
+                "model", model,
+                "temperature", TEMPERATURE,
+                "messages", messages))
+            .retrieve()
+            .body(JsonNode.class);
+
+        JsonNode content = response == null ? null
+            : response.path("choices").path(0).path("message").path("content");
+        return (content == null || content.isMissingNode() || content.isNull()) ? null : content.asText();
     }
 
     private ProductResponse.ProductDetail fetchProduct(Integer productId, Integer partnerId) {
