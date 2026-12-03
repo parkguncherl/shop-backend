@@ -13,7 +13,7 @@ public class NoticeRequest {
 
     @Getter
     @Setter
-    @Schema(description = "공지사항 검색 요청")
+    @Schema(name = "NoticeRequestPagingFilter", description = "공지사항 검색 요청")
     public static class PagingFilter extends Notice implements RequestFilter {
 
         @Schema(description = "파트너 ID")

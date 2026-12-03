@@ -10,7 +10,7 @@ public class PartnerVendorRequest {
 
     @Getter
     @Setter
-    @Schema(description = "협력업체 검색 요청")
+    @Schema(name = "PartnerVendorRequestPagingFilter", description = "협력업체 검색 요청")
     public static class PagingFilter extends PartnerVendor implements RequestFilter {
 
         @Schema(description = "명칭 검색어")

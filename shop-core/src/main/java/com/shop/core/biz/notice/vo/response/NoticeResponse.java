@@ -25,7 +25,7 @@ public class NoticeResponse extends Notice {
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "공지사항 페이징 응답")
+    @Schema(name = "NoticeResponsePaging", description = "공지사항 페이징 응답")
     public static class Paging extends NoticeResponse {
 
         public static Paging fromEntity(Notice notice) {
@@ -38,7 +38,7 @@ public class NoticeResponse extends Notice {
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "공지사항 상세 조회 응답")
+    @Schema(name = "NoticeResponseDetail", description = "공지사항 상세 조회 응답")
     public static class Detail extends NoticeResponse {
 
         public static Detail fromEntity(Notice notice) {
@@ -51,7 +51,7 @@ public class NoticeResponse extends Notice {
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "팝업 공지사항 응답")
+    @Schema(name = "NoticeResponsePopupNotice", description = "팝업 공지사항 응답")
     public static class PopupNotice extends NoticeResponse {
 
         public static PopupNotice fromEntity(Notice notice) {
@@ -64,7 +64,7 @@ public class NoticeResponse extends Notice {
     @Getter
     @Setter
     @NoArgsConstructor
-    @Schema(description = "스티커 정보 응답")
+    @Schema(name = "NoticeResponseSticker", description = "스티커 정보 응답")
     public static class Sticker extends NoticeResponse {
 
         public static Sticker fromEntity(Notice notice) {
