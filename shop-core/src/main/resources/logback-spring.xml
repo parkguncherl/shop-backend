@@ -72,7 +72,7 @@
         <logger name="com.zaxxer.hikari.pool.HikariPool" level="INFO"/>
         <root level="DEBUG">
             <appender-ref ref="STDOUT"/>
-            <!--<appender-ref ref="FILE" />-->
+            <appender-ref ref="FILE" />
         </root>
     </springProfile>
 
