@@ -24,7 +24,7 @@ public class Contents extends BaseEntity implements Serializable {
     private Integer id;
 
     @Schema(description = "유저 id")
-    private Integer userId;
+    private Integer partnerId;
 
     @Schema(description = "컨텐츠_유형")
     private String newsType;

@@ -68,8 +68,8 @@ public class ProductMngDao {
      * @param partnerId
      * @return CategoryWithCount List
      */
-    public List<ProductMngResponse.CategoryWithCount> selectCategoryListWithCount(Integer userId) {
-        return sqlSession.selectList(NAMESPACE + "selectCategoryListWithCount", userId);
+    public List<ProductMngResponse.CategoryWithCount> selectCategoryListWithCount(Integer partnerId) {
+        return sqlSession.selectList(NAMESPACE + "selectCategoryListWithCount", partnerId);
     }
 
     /**

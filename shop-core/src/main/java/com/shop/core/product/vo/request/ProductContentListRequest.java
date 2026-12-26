@@ -20,7 +20,7 @@ public class ProductContentListRequest {
     public static class ProductContentListFilter implements RequestFilter {
 
         @Schema(description = "유저 id")
-        private Integer userId;
+        private Integer partnerId;
 
         @Schema(description = "컨텐츠 유형(전역 상수로 지정)")
         private String newsType;

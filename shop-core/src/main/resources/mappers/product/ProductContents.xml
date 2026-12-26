@@ -17,7 +17,7 @@
         <if test='fileId != null'>
             FILE_ID,
         </if>
-            USER_ID,
+            PARTNER_ID,
             CRE_USER,
             UPD_USER
         ) VALUES (
@@ -32,7 +32,7 @@
         <if test='fileId != null'>
             #{fileId} ,
         </if>
-            #{userId} ,
+            #{partnerId} ,
             #{creUser} ,
             #{updUser}
         )

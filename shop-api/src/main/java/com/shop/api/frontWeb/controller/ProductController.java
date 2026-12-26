@@ -3,7 +3,6 @@ package com.shop.api.frontWeb.controller;
 import com.shop.api.annotation.AccessLog;
 import com.shop.api.annotation.GuestUser;
 import com.shop.api.frontWeb.service.ProductService;
-import com.shop.api.frontWeb.service.SellerResolver;
 import com.shop.core.annotations.NotAuthRequired;
 import jakarta.servlet.http.HttpServletRequest;
 import com.shop.core.biz.common.vo.request.PageRequest;
@@ -41,7 +40,6 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
-    private final SellerResolver sellerResolver;
 
     /**
      * frontWeb 이하 상품 목록 조회
@@ -60,7 +58,6 @@ public class ProductController {
             @Parameter(name = "PageRequest", description = "상품 목록 조회 페이징") PageRequest<ProductRequest.ProductInfoListFilter> pageRequest
     ) {
         productInfoListFilter.setPartnerId(guestUser.getPartnerId());
-        productInfoListFilter.setUserId(sellerResolver.resolveUserId(request));
         pageRequest.setFilter(productInfoListFilter);
         PageResponse<ProductResponse.ProductInfo> response = productService.selectProductInfoListForFrontPaging(pageRequest);
         return new ApiResponse<>(ApiResultCode.SUCCESS, response);
@@ -83,7 +80,6 @@ public class ProductController {
             @Parameter(name = "PageRequest", description = "상품 목록 조회 페이징") PageRequest<ProductRequest.ProductInfoListFilter> pageRequest
     ) {
         productInfoListFilter.setPartnerId(guestUser.getPartnerId());
-        productInfoListFilter.setUserId(sellerResolver.resolveUserId(request));
         pageRequest.setFilter(productInfoListFilter);
         PageResponse<ProductResponse.ProductInfo> response = productService.selectProductInfoListByCategory(pageRequest);
         return new ApiResponse<>(ApiResultCode.SUCCESS, response);
@@ -106,7 +102,6 @@ public class ProductController {
             @Parameter(name = "PageRequest", description = "상품 검색 페이징") PageRequest<ProductRequest.ProductSearchFilter> pageRequest
     ) {
         productSearchFilter.setPartnerId(guestUser.getPartnerId());
-        productSearchFilter.setUserId(sellerResolver.resolveUserId(request));
         pageRequest.setFilter(productSearchFilter);
         PageResponse<ProductResponse.ProductInfo> response = productService.selectProductSearchList(pageRequest);
         return new ApiResponse<>(ApiResultCode.SUCCESS, response);
@@ -151,7 +146,7 @@ public class ProductController {
             HttpServletRequest request,
             @Parameter(hidden = true) @GuestUser GuestToken guestUser
     ) {
-        List<ProductResponse.ProductInfo> response = productService.selectProductListForMain(sellerResolver.resolveUserId(request));
+        List<ProductResponse.ProductInfo> response = productService.selectProductListForMain(guestUser.getPartnerId());
         return new ApiResponse<>(ApiResultCode.SUCCESS, response);
     }
 }

@@ -22,7 +22,7 @@ import java.time.LocalTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Schema(description = "유저코드 Entity")
-public class UserCode extends BaseEntity implements Serializable {
+public class PartnerCode extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = -6655812303177206569L;
@@ -31,7 +31,7 @@ public class UserCode extends BaseEntity implements Serializable {
     private Integer id;
 
     @Schema(description = "유저ID(FK)")
-    private Integer userId;
+    private Integer partnerId;
 
     @Schema(description = "상위_코드")
     private String codeUpper;

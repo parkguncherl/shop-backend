@@ -41,9 +41,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     /** 게스트 토큰 검증 대상 경로 (context path 제외) */
     private static final String FRONT_WEB_PATH = "/frontWeb";
 
-    /** 정적 공통코드 조회 : 호출이 잦지만 부하가 낮아 rate limit 제외 (userCode 는 userCodeByUk 도 포함) */
+    /** 정적 공통코드 조회 : 호출이 잦지만 부하가 낮아 rate limit 제외 (partnerCode 는 partnerCodeByUk 도 포함) */
     private static final List<String> RATE_LIMIT_EXCLUDED_PATHS = List.of(
-            "/frontWeb/webCommon/userCode",
+            "/frontWeb/webCommon/partnerCode",
             "/frontWeb/webCommon/lower",
             "/frontWeb/webCommon/getCodeName"
     );

@@ -2,7 +2,6 @@ package com.shop.api.frontWeb.controller;
 
 import com.shop.api.annotation.GuestUser;
 import com.shop.api.frontWeb.service.ReviewService;
-import com.shop.api.frontWeb.service.SellerResolver;
 import com.shop.core.annotations.NotAuthRequired;
 import jakarta.servlet.http.HttpServletRequest;
 import com.shop.core.biz.system.vo.response.ApiResponse;
@@ -25,7 +24,6 @@ import java.util.List;
 public class ReviewController {
 
     private final ReviewService reviewService;
-    private final SellerResolver sellerResolver;
 
     @NotAuthRequired
     @PostMapping
@@ -61,7 +59,7 @@ public class ReviewController {
             HttpServletRequest request,
             @Parameter(hidden = true) @GuestUser GuestToken guestUser,
             @PathVariable Long productId) {
-        return new ApiResponse<>(reviewService.getProductReviews(productId, guestUser, sellerResolver.resolveUserId(request)));
+        return new ApiResponse<>(reviewService.getProductReviews(productId, guestUser, guestUser.getPartnerId()));
     }
 
     @NotAuthRequired

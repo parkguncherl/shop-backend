@@ -30,10 +30,10 @@ public class ReviewDao {
         return sqlSession.selectOne(NS + "selectReviewByOrderItemId", orderItemId);
     }
 
-    public List<ReviewResponse.ProductItem> selectReviewsByProductId(Long productId, Integer userId) {
+    public List<ReviewResponse.ProductItem> selectReviewsByProductId(Long productId, Integer partnerId) {
         Map<String,Object> params = new HashMap<>();
         params.put("productId", productId);
-        params.put("userId", userId);
+        params.put("partnerId", partnerId);
         return sqlSession.selectList(NS + "selectReviewsByProductId", params);
     }
 

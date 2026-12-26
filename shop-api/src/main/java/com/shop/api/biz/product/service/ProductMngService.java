@@ -185,7 +185,7 @@ public class ProductMngService {
             ProductMngRequest.InsertCategoryProduct insertCategoryProduct = new ProductMngRequest.InsertCategoryProduct();
             insertCategoryProduct.setCategoryId(categoryId);
             insertCategoryProduct.setProductId(insertProductInfo.getId());
-            insertCategoryProduct.setUserId(jwtUser.getId());
+            insertCategoryProduct.setPartnerId(jwtUser.getId());
             insertCategoryProduct.setCreUser(jwtUser.getLoginId());
             insertCategoryProduct.setUpdUser(jwtUser.getLoginId());
             productMngDao.insertCategoryProduct(insertCategoryProduct);
@@ -263,7 +263,7 @@ public class ProductMngService {
                 ProductMngRequest.InsertCategoryProduct insertCategoryProduct = new ProductMngRequest.InsertCategoryProduct();
                 insertCategoryProduct.setCategoryId(categoryId);
                 insertCategoryProduct.setProductId(updateProduct.getId());
-                insertCategoryProduct.setUserId(jwtUser.getId());
+                insertCategoryProduct.setPartnerId(jwtUser.getId());
                 insertCategoryProduct.setCreUser(jwtUser.getLoginId());
                 insertCategoryProduct.setUpdUser(jwtUser.getLoginId());
                 productMngDao.insertCategoryProduct(insertCategoryProduct);
@@ -319,7 +319,7 @@ public class ProductMngService {
      * @return 추가된 행의 수
      */
     public Integer insertCategoryProduct(ProductMngRequest.InsertCategoryProduct insertCategoryProduct, User jwtUser) {
-        insertCategoryProduct.setUserId(jwtUser.getId());
+        insertCategoryProduct.setPartnerId(jwtUser.getId());
         insertCategoryProduct.setCreUser(jwtUser.getLoginId());
         insertCategoryProduct.setUpdUser(jwtUser.getLoginId());
         return productMngDao.insertCategoryProduct(insertCategoryProduct);
