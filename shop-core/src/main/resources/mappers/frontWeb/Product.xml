@@ -2,8 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.shop.mapper.frontWeb.Product">
 
-    <select id="selectProductInfoListPaging" parameterType="com.shop.core.biz.common.vo.request.PageRequest" resultType="com.shop.core.frontWeb.vo.response.ProductResponse$ProductInfo">
-        /* com.shop.mapper.frontWeb.Product.selectProductInfoListPaging */
+    <select id="selectProductInfoListForFrontPaging" parameterType="com.shop.core.biz.common.vo.request.PageRequest" resultType="com.shop.core.frontWeb.vo.response.ProductResponse$ProductInfo">
+        /* com.shop.mapper.frontWeb.Product.selectProductInfoListForFrontPaging */
         SELECT
               P.ID                  AS id
             , P.PARTNER_ID          AS partnerId
@@ -46,6 +46,14 @@
         <where>
             AND P.DEL_YN = 'N'
             AND P.SHOW_YN = 'Y'
+            <!-- 활성 시즌이 모두 9(안보임)이면 FO 노출 제외. 시즌 미지정 상품은 노출 유지 -->
+            AND (
+                NOT (P.IS_SPRING = 'Y' OR P.IS_SUMMER = 'Y' OR P.IS_AUTUMN = 'Y' OR P.IS_WINTER = 'Y')
+                OR (P.IS_SPRING = 'Y' AND S.spring_ord != 9)
+                OR (P.IS_SUMMER = 'Y' AND S.summer_ord != 9)
+                OR (P.IS_AUTUMN = 'Y' AND S.autumn_ord != 9)
+                OR (P.IS_WINTER = 'Y' AND S.winter_ord != 9)
+            )
             <if test='filter.lastId != null'>
                 AND P.ID > #{filter.lastId}
             </if>
@@ -136,9 +144,27 @@
                                      AND PC.CODE_UPPER = 'P0001'
                                      AND PC.DEL_YN = 'N'
                                      AND PC.CODE_CD = #{filter.categoryId}
+        /* 시즌 순서(P0006 CODE_ORDER) 한 행 피벗 - 노출 제외 판정용 */
+        CROSS JOIN (
+            SELECT
+                  MAX(CASE WHEN CODE_CD = 'SPRING' THEN CODE_ORDER END) AS spring_ord
+                , MAX(CASE WHEN CODE_CD = 'SUMMER' THEN CODE_ORDER END) AS summer_ord
+                , MAX(CASE WHEN CODE_CD = 'AUTUMN' THEN CODE_ORDER END) AS autumn_ord
+                , MAX(CASE WHEN CODE_CD = 'WINTER' THEN CODE_ORDER END) AS winter_ord
+            FROM TB_USER_CODE
+            WHERE CODE_UPPER = 'P0006' AND USER_ID = #{filter.userId} AND DEL_YN = 'N'
+        ) S
         <where>
             AND P.DEL_YN = 'N'
             AND P.SHOW_YN = 'Y'
+            <!-- 활성 시즌이 모두 9(안보임)이면 FO 노출 제외. 시즌 미지정 상품은 노출 유지 -->
+            AND (
+                NOT (P.IS_SPRING = 'Y' OR P.IS_SUMMER = 'Y' OR P.IS_AUTUMN = 'Y' OR P.IS_WINTER = 'Y')
+                OR (P.IS_SPRING = 'Y' AND S.spring_ord != 9)
+                OR (P.IS_SUMMER = 'Y' AND S.summer_ord != 9)
+                OR (P.IS_AUTUMN = 'Y' AND S.autumn_ord != 9)
+                OR (P.IS_WINTER = 'Y' AND S.winter_ord != 9)
+            )
             <if test='filter.lastId != null'>
                 AND P.ID > #{filter.lastId}
             </if>
@@ -195,6 +221,14 @@
          ) S
         WHERE P.DEL_YN  = 'N'
           AND P.SHOW_YN = 'Y'
+          /* 활성 시즌이 모두 9(안보임)이면 FO 노출 제외. 시즌 미지정 상품은 노출 유지 */
+          AND (
+              NOT (P.IS_SPRING = 'Y' OR P.IS_SUMMER = 'Y' OR P.IS_AUTUMN = 'Y' OR P.IS_WINTER = 'Y')
+              OR (P.IS_SPRING = 'Y' AND S.spring_ord != 9)
+              OR (P.IS_SUMMER = 'Y' AND S.summer_ord != 9)
+              OR (P.IS_AUTUMN = 'Y' AND S.autumn_ord != 9)
+              OR (P.IS_WINTER = 'Y' AND S.winter_ord != 9)
+          )
         /* 카테고리 순서 → 활성 시즌 CODE_ORDER 평균(9=안보임/비활성 제외) → 기존 SEQ */
         ORDER BY PC.CODE_ORDER,
                  (SELECT AVG(x) FROM unnest(ARRAY[

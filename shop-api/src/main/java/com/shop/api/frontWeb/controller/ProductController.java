@@ -53,7 +53,7 @@ public class ProductController {
     @GetMapping(value = "/productInfoListPaging")
     @Operation(summary = "frontWeb 이하 상품 목록 조회(페이징)")
     @NotAuthRequired
-    public ApiResponse<PageResponse<ProductResponse.ProductInfo>> selectProductInfoListPaging(
+    public ApiResponse<PageResponse<ProductResponse.ProductInfo>> selectProductInfoListForFrontPaging(
             HttpServletRequest request,
             @Parameter(hidden = true) @GuestUser GuestToken guestUser,
             @Parameter(name = "ProductRequestProductInfoListFilter", description = "상품 목록 필터", in = ParameterIn.QUERY) ProductRequest.ProductInfoListFilter productInfoListFilter,
@@ -62,7 +62,7 @@ public class ProductController {
         productInfoListFilter.setPartnerId(guestUser.getPartnerId());
         productInfoListFilter.setUserId(sellerResolver.resolveUserId(request));
         pageRequest.setFilter(productInfoListFilter);
-        PageResponse<ProductResponse.ProductInfo> response = productService.selectProductInfoListPaging(pageRequest);
+        PageResponse<ProductResponse.ProductInfo> response = productService.selectProductInfoListForFrontPaging(pageRequest);
         return new ApiResponse<>(ApiResultCode.SUCCESS, response);
     }
 

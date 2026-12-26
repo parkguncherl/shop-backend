@@ -31,8 +31,8 @@ public class ProductService {
      * @param pageRequest
      * @return ProductInfo PageResponse
      */
-    public PageResponse<ProductResponse.ProductInfo> selectProductInfoListPaging(PageRequest<ProductRequest.ProductInfoListFilter> pageRequest) {
-        return productDao.selectProductInfoListPaging(pageRequest);
+    public PageResponse<ProductResponse.ProductInfo> selectProductInfoListForFrontPaging(PageRequest<ProductRequest.ProductInfoListFilter> pageRequest) {
+        return productDao.selectProductInfoListForFrontPaging(pageRequest);
     }
 
     /**

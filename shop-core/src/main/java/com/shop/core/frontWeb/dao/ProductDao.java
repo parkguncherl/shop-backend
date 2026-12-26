@@ -37,8 +37,8 @@ public class ProductDao {
      * @param pageRequest
      * @return ProductInfo PageResponse
      */
-    public PageResponse<ProductResponse.ProductInfo> selectProductInfoListPaging(PageRequest<ProductRequest.ProductInfoListFilter> pageRequest) {
-        List<ProductResponse.ProductInfo> productInfoList = sqlSession.selectList(NAMESPACE + "selectProductInfoListPaging", pageRequest);
+    public PageResponse<ProductResponse.ProductInfo> selectProductInfoListForFrontPaging(PageRequest<ProductRequest.ProductInfoListFilter> pageRequest) {
+        List<ProductResponse.ProductInfo> productInfoList = sqlSession.selectList(NAMESPACE + "selectProductInfoListForFrontPaging", pageRequest);
         if (productInfoList != null && !productInfoList.isEmpty()) {
             return new PageResponse<>(pageRequest.getCurPage(), pageRequest.getPageRowCount(), productInfoList, productInfoList.size());
         } else {

@@ -45,7 +45,7 @@
         GROUP BY X.VENDOR_ID
         )
         SELECT
-              ROW_NUMBER() OVER(ORDER BY A.ID DESC) AS no,
+              ROW_NUMBER() OVER(ORDER BY A.ID ASC) AS no,
               A.ID AS id,
               A.PARTNER_ID AS partnerId,
               A.VENDOR_NM AS vendorNm,
@@ -78,7 +78,7 @@
         <if test="filter != null and filter.phoneNo != null and filter.phoneNo != ''">
             AND (A.PHONE_NO LIKE CONCAT('%', #{filter.phoneNo}, '%') OR A.PHONE_NO2 LIKE CONCAT('%', #{filter.phoneNo}, '%'))
         </if>
-        ORDER BY A.ID DESC
+        ORDER BY A.ID ASC
         LIMIT #{pageRowCount} OFFSET (#{curPage} - 1) * #{pageRowCount}
     </select>
 
