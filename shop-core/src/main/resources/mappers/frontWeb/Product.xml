@@ -90,9 +90,20 @@
             <when test='filter.sort == "PRICE_ASC"'>ORDER BY P.SELL_AMT ASC, P.ID ASC</when>
             <when test='filter.sort == "PRICE_DESC"'>ORDER BY P.SELL_AMT DESC, P.ID ASC</when>
             <when test='filter.sort == "POPULAR"'>ORDER BY P.FAVORITE_POINT DESC, P.ID ASC</when>
-            <!-- 기본(신상품순): 활성 시즌 CODE_ORDER 평균(9=안보임/비활성 제외) → 최신순 -->
+            <!-- 기본(신상품순): 상품 카테고리(P0001) CODE_ORDER → 활성 시즌 CODE_ORDER 평균(9=안보임/비활성 제외) → 최신순 -->
             <otherwise>
                 ORDER BY
+                    /* 1순위: 상품이 속한 P0001 카테고리의 전시순서(CODE_ORDER).
+                       상품이 여러 카테고리에 속할 수 있어 MAX 로 대표값 사용.
+                       카테고리 없는 상품은 NULLS LAST 로 맨 뒤 정렬 */
+                    (SELECT MAX(PC.CODE_ORDER)
+                       FROM TB_CATEGORY_PRODUCT CP
+                       JOIN TB_PARTNER_CODE PC ON PC.ID = CP.CATEGORY_ID
+                            AND PC.PARTNER_ID = #{filter.partnerId}
+                            AND PC.CODE_UPPER = 'P0001'
+                            AND PC.DEL_YN = 'N'
+                      WHERE CP.PRODUCT_ID = P.ID
+                        AND CP.DEL_YN = 'N') ASC NULLS LAST,
                     (SELECT AVG(x) FROM unnest(ARRAY[
                          CASE WHEN P.IS_SPRING = 'Y' AND S.spring_ord != 9 THEN S.spring_ord END,
                          CASE WHEN P.IS_SUMMER = 'Y' AND S.summer_ord != 9 THEN S.summer_ord END,

@@ -54,6 +54,7 @@
             , VENDOR.VENDOR_NM AS vendorNm
             , TP.SHOW_YN AS showYn
             , TP.DET_INFO AS detInfo
+            , TP.BUY_URL_DESC AS buyUrlDesc
             , TP.THICK_TP AS thickTp
             , TP.SPAN_TP AS spanTp
             , TP.SHOW_TP AS showTp
@@ -200,6 +201,7 @@
         , VENDOR.VENDOR_NM AS vendorNm
         , TP.SHOW_YN AS showYn
         , TP.DET_INFO AS detInfo
+        , TP.BUY_URL_DESC AS buyUrlDesc
         , TP.THICK_TP AS thickTp
         , TP.SPAN_TP AS spanTp
         , TP.SHOW_TP AS showTp
@@ -457,6 +459,9 @@
         <if test="detInfo != null">
             , DET_INFO
         </if>
+        <if test="buyUrlDesc != null">
+            , BUY_URL_DESC
+        </if>
         <if test="showYn != null">
             , SHOW_YN
         </if>
@@ -529,6 +534,9 @@
         </if>
         <if test="detInfo != null">
             , #{detInfo}
+        </if>
+        <if test="buyUrlDesc != null">
+            , #{buyUrlDesc}
         </if>
         <if test="showYn != null">
             , #{showYn}
@@ -624,6 +632,7 @@
             , TRANS_TP     = #{transTp}
             , LAUNDRY_DESC = #{laundryDesc}
             , DET_INFO  = #{detInfo}
+            , BUY_URL_DESC = #{buyUrlDesc}
         <if test="prodTypeCode != null">
             , PROD_TYPE_CODE = #{prodTypeCode}
         </if>
